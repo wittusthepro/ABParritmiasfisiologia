@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>ABP: Arritmias y Fisiología</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABP: Ritmo Vital - Desafío Cardíaco</title>
+    
+    <!-- Fuentes de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Librería para la generación del Código QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* =========================================
+           VARIABLES DE COLOR Y ESTILOS GLOBALES
+           ========================================= */
+        :root {
+            --primary: #4A90E2;      /* Azul cielo intenso */
+            --secondary: #50E3C2;    /* Verde menta */
+            --accent: #F5A623;       /* Naranja cálido para destacar */
+            --bg-gradient: linear-gradient(135deg, #e0f7fa 0%, #c1dcf0 100%);
+            --text-dark: #2C3E50;
+            --text-light: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --correct-color: #2ECC71;
+            --incorrect-color: #E74C3C;
+            --shadow: 0 10px 20px rgba(0,0,0,0.1);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        /* =========================================
+           CONTENEDOR PRINCIPAL DEL JUEGO
+           ========================================= */
+        #game-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ENCABEZADO */
+        header {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: var(--text-light);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #progress-indicator {
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
+        /* ÁREA PRINCIPAL */
+        main {
+            padding: 30px;
+            flex-grow: 1;
+        }
+
+        #problem-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #problem-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        #problem-title {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        #problem-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+            background: #f8fbff;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--secondary);
+            text-align: left;
+        }
+
+        /* ÁREA DE INTERACCIÓN */
+        #interaction-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Estilos para opciones (botones de selección) */
+        .option-btn {
+            width: 100%;
+            background-color: #f1f3f5;
+            border: 2px solid transparent;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: #e6f0fa;
+        }
+
+        /* Estilos para entradas numéricas o de texto */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .input-group input {
+            flex-grow: 1;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .action-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #e09612;
+            transform: scale(1.05);
+        }
+
+        /* ÁREA DE FEEDBACK */
+        #feedback-area {
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+            display: none; /* Oculto por defecto */
+        }
+
+        #feedback-area.visible {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback-correct {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--correct-color);
+            border: 1px solid var(--correct-color);
+        }
+
+        .feedback-incorrect {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--incorrect-color);
+            border: 1px solid var(--incorrect-color);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* PIE DE PÁGINA Y CONTROLES */
+        footer {
+            background-color: #f8fbff;
+            padding: 20px 30px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #btn-next {
+            background-color: var(--primary);
+            color: white;
+        }
+        #btn-next:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #btn-next:not(:disabled):hover {
+            background-color: #357abd;
+        }
+
+        #btn-help {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        #btn-help:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        #btn-restart {
+            background-color: var(--secondary);
+            color: var(--text-dark);
+        }
+
+        /* SECCIÓN DEL CÓDIGO QR */
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        #qrcode {
+            margin-top: 10px;
+            padding: 5px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #qrcode img {
+            width: 80px; /* Tamaño discreto */
+            height: 80px;
+        }
+
+        /* Utilidades */
+        .hidden { display: none !important; }
+
+        /* Animaciones */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        /* Responsividad */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.2rem; }
+            #problem-description { font-size: 1rem; padding: 15px; }
+            footer { flex-direction: column; text-align: center; }
+            .controls { flex-direction: column; width: 100%; }
+            .control-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <header>
+            <h1>🫀 ABP: Arritmias y Fisiología</h1>
+            <div id="progress-indicator">Nivel: 1/3</div>
+        </header>
+
+        <main id="game-area">
+            <!-- Área donde se muestra el problema (caso clínico) -->
+            <div id="problem-display">
+                <div id="problem-icon">🩺</div>
+                <h2 id="problem-title">Cargando...</h2>
+                <p id="problem-description">Preparando el desafío médico...</p>
+            </div>
+
+            <!-- Área de elementos interactivos generados dinámicamente -->
+            <div id="interaction-area"></div>
+
+            <!-- Área de retroalimentación -->
+            <div id="feedback-area">
+                <span id="feedback-icon"></span>
+                <span id="feedback-message"></span>
+            </div>
+        </main>
+
+        <footer>
+            <div class="controls">
+                <button id="btn-help" class="control-btn" onclick="showHelp()">💡 Pedir Interconsulta (Ayuda)</button>
+                <button id="btn-next" class="control-btn" onclick="nextProblem()" disabled>Siguiente Caso ➡️</button>
+                <button id="btn-restart" class="control-btn hidden" onclick="restartGame()">🔄 Nuevo Turno (Reiniciar)</button>
+            </div>
+            
+            <!-- El QR generado dinámicamente -->
+            <div class="qr-section">
+                <span>Compartir Caso:</span>
+                <div id="qrcode"></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /* =========================================
+           BASE DE DATOS DE PROBLEMAS (ABP)
+           ========================================= */
+        const problems =[
+            {
+                id: 1,
+                title: "El Gasto Cardíaco",
+                icon: "🩸",
+                description: "Ingresa un paciente a UCI. Su monitor muestra una frecuencia cardíaca de 75 latidos por minuto. Mediante ecocardiograma, estimas que en cada contracción expulsa 70 ml de sangre (volumen sistólico). Como bomba, ¿cuál es su Gasto Cardíaco total en mililitros por minuto?",
+                type: "input",
+                correctAnswer: 5250,
+                helpText: "Recuerda la fórmula: Gasto Cardíaco = Frecuencia Cardíaca × Volumen Sistólico."
+            },
+            {
+                id: 2,
+                title: "Un Ritmo Acelerado",
+                icon: "⚡",
+                description: "Paciente joven llega a urgencias refiriendo que 'el corazón se le sale del pecho'. El Electrocardiograma (ECG) muestra complejos QRS estrechos, rítmicos, a una frecuencia de 170 latidos por minuto, y no logras ver ondas P (las señales normales de las aurículas). ¿Cuál es el diagnóstico más probable que altera el ritmo natural?",
+                type: "multiple",
+                options:[
+                    "Bradicardia Sinusal",
+                    "Taquicardia Supraventricular (TSV)",
+                    "Fibrilación Ventricular",
+                    "Bloqueo AV de tercer grado"
+                ],
+                correctAnswer: "Taquicardia Supraventricular (TSV)",
+                helpText: "Un QRS estrecho y rápido (taquicardia) sin ondas P visibles es típico de circuitos anómalos que se originan por encima de los ventrículos."
+            },
+            {
+                id: 3,
+                title: "El Caos Eléctrico y los Coágulos",
+                icon: "🧠",
+                description: "Un paciente de 70 años presenta un pulso completamente irregular. En lugar de una contracción coordinada, las aurículas 'tiemblan', lo que disminuye un 20% el llenado ventricular y propicia que la sangre se estanque, formando coágulos que podrían viajar al cerebro (ACV). ¿De qué arritmia hablamos?",
+                type: "multiple",
+                options:[
+                    "Extrasístoles Ventriculares aisladas",
+                    "Taquicardia Sinusal Fisiológica",
+                    "Fibrilación Auricular (FA)"
+                ],
+                correctAnswer: "Fibrilación Auricular (FA)",
+                helpText: "La palabra clave es que las aurículas 'tiemblan' o 'fibrilan' produciendo un ritmo irregular."
+            }
+        ];
+
+        /* =========================================
+           VARIABLES DE ESTADO DEL JUEGO
+           ========================================= */
+        let currentProblemIndex = 0;
+        let qrCodeInstance = null;
+
+        /* =========================================
+           REFERENCIAS AL DOM
+           ========================================= */
+        const titleEl = document.getElementById('problem-title');
+        const descEl = document.getElementById('problem-description');
+        const iconEl = document.getElementById('problem-icon');
+        const interactionArea = document.getElementById('interaction-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const progressIndicator = document.getElementById('progress-indicator');
+        const btnNext = document.getElementById('btn-next');
+        const btnHelp = document.getElementById('btn-help');
+        const btnRestart = document.getElementById('btn-restart');
+
+        /* =========================================
+           LÓGICA PRINCIPAL DEL JUEGO
+           ========================================= */
+        
+        // Inicialización al cargar la página
+        document.addEventListener("DOMContentLoaded", () => {
+            generateQRCode();
+            loadProblem();
+        });
+
+        // Cargar problema actual
+        function loadProblem() {
+            const problem = problems[currentProblemIndex];
+            
+            // Actualizar textos e iconos
+            titleEl.textContent = problem.title;
+            descEl.textContent = problem.description;
+            iconEl.textContent = problem.icon;
+            progressIndicator.textContent = `Nivel: ${currentProblemIndex + 1} / ${problems.length}`;
+            
+            // Resetear áreas
+            interactionArea.innerHTML = '';
+            hideFeedback();
+            btnNext.disabled = true;
+            btnNext.classList.remove('hidden');
+            btnRestart.classList.add('hidden');
+            btnHelp.classList.remove('hidden');
+
+            // Renderizar inputs según tipo de problema
+            if (problem.type === "input") {
+                renderNumericInput(problem);
+            } else if (problem.type === "multiple") {
+                renderMultipleChoice(problem);
+            }
+        }
+
+        // Renderizado de entrada de texto/número
+        function renderNumericInput(problem) {
+            const inputGroup = document.createElement('div');
+            inputGroup.className = 'input-group';
+            
+            const inputField = document.createElement('input');
+            inputField.type = 'number';
+            inputField.placeholder = 'Ingresa tu respuesta...';
+            inputField.id = 'answer-input';
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'action-btn';
+            submitBtn.textContent = 'Tratar/Comprobar';
+            
+            submitBtn.onclick = () => {
+                const val = parseFloat(inputField.value);
+                if(isNaN(val)) return;
+                checkAnswer(val, problem.correctAnswer);
+            };
+
+            inputGroup.appendChild(inputField);
+            inputGroup.appendChild(submitBtn);
+            interactionArea.appendChild(inputGroup);
+        }
+
+        // Renderizado de selección múltiple interactiva
+        function renderMultipleChoice(problem) {
+            problem.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                
+                btn.onclick = () => {
+                    // Remover selección previa
+                    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    checkAnswer(option, problem.correctAnswer);
+                };
+                
+                interactionArea.appendChild(btn);
+            });
+        }
+
+        /* =========================================
+           VALIDACIÓN Y FEEDBACK
+           ========================================= */
+        function checkAnswer(userAnswer, correctAnswer) {
+            const isCorrect = userAnswer === correctAnswer;
+            
+            feedbackArea.className = 'visible';
+            
+            if (isCorrect) {
+                feedbackArea.classList.add('feedback-correct');
+                feedbackArea.classList.remove('feedback-incorrect');
+                feedbackIcon.textContent = '✅';
+                feedbackMessage.textContent = '¡Diagnóstico/Cálculo Exacto! Excelente trabajo.';
+                btnNext.disabled = false; // Habilitar botón para avanzar
+                
+                // Deshabilitar interacción tras acertar
+                disableInteractions();
+            } else {
+                feedbackArea.classList.add('feedback-incorrect');
+                feedbackArea.classList.remove('feedback-correct');
+                feedbackIcon.textContent = '❌';
+                feedbackMessage.textContent = 'Respuesta incorrecta. Analiza bien los datos vitales.';
+                btnNext.disabled = true;
+            }
+        }
+
+        function disableInteractions() {
+            const inputs = interactionArea.querySelectorAll('input, button');
+            inputs.forEach(el => el.disabled = true);
+        }
+
+        function hideFeedback() {
+            feedbackArea.className = '';
+            // Forzar reflow para reiniciar animaciones
+            void feedbackArea.offsetWidth;
+        }
+
+        /* =========================================
+           CONTROLES DEL JUEGO
+           ========================================= */
+        function nextProblem() {
+            currentProblemIndex++;
+            
+            if (currentProblemIndex < problems.length) {
+                loadProblem();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showHelp() {
+            const problem = problems[currentProblemIndex];
+            alert(`🏥 INTERCONSULTA:\n\n${problem.helpText}`);
+        }
+
+        function showEndScreen() {
+            titleEl.textContent = "¡Guardia Terminada!";
+            iconEl.textContent = "🏆";
+            descEl.textContent = "Has resuelto con éxito todos los casos clínicos sobre fisiología y arritmias cardíacas. Eselente desempeño analítico.";
+            
+            interactionArea.innerHTML = '';
+            hideFeedback();
+            
+            progressIndicator.textContent = "Completado";
+            btnNext.classList.add('hidden');
+            btnHelp.classList.add('hidden');
+            btnRestart.classList.remove('hidden');
+        }
+
+        function restartGame() {
+            currentProblemIndex = 0;
+            loadProblem();
+        }
+
+        /* =========================================
+           GENERADOR DE CÓDIGO QR
+           ========================================= */
+        function generateQRCode() {
+            const qrContainer = document.getElementById("qrcode");
+            const currentURL = window.location.href;
+            
+            // Si ya existe, limpiamos
+            qrContainer.innerHTML = "";
+            
+            // Instanciar el QR apuntando a la URL actual
+            qrCodeInstance = new QRCode(qrContainer, {
+                text: currentURL,
+                width: 80,
+                height: 80,
+                colorDark : "#2C3E50",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.L
+            });
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
